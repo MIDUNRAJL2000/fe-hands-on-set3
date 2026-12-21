@@ -24,6 +24,21 @@ test('shows the room and date from the URL with bookings in time order', async (
   expect(screen.getByLabelText('Date')).toHaveValue(today)
 })
 
+test('falls back to the first room for an unknown room id', async () => {
+  renderWithProviders(<RoomBookingPage />, [`/?room=unknown&date=${today}`])
+  expect(await screen.findByRole('heading', { name: /^Huddle Room on/ })).toBeInTheDocument()
+  expect(screen.getByLabelText('Room')).toHaveValue('huddle')
+})
+
+test('disables booking until the room schedule has loaded', async () => {
+  apiConfig.minDelayMs = 50
+  apiConfig.maxDelayMs = 50
+  renderWithProviders(<RoomBookingPage />, [`/?room=huddle&date=${today}`])
+  expect(await screen.findByRole('button', { name: 'Book room' })).toBeDisabled()
+  await screen.findByRole('list', { name: 'Bookings' })
+  expect(screen.getByRole('button', { name: 'Book room' })).toBeEnabled()
+})
+
 async function fillTimes(user: ReturnType<typeof userEvent.setup>, title: string, start: string, end: string) {
   await user.type(screen.getByLabelText('Title'), title)
   await user.selectOptions(screen.getByLabelText('Start'), start)
@@ -70,4 +85,17 @@ test('keeps the typed values when the API rejects the booking', async () => {
   expect(screen.getByLabelText('Start')).toHaveValue('12:00')
   expect(screen.getByLabelText('End')).toHaveValue('13:00')
   expect(screen.getByRole('button', { name: 'Remove asha@example.com' })).toBeInTheDocument()
+})
+
+test('clears the failed booking message when the room changes', async () => {
+  apiConfig.createFailureRate = 1
+  const user = userEvent.setup()
+  renderWithProviders(<RoomBookingPage />, [`/?room=hall&date=${today}`])
+  await screen.findByRole('list', { name: 'Bookings' })
+  await fillTimes(user, 'Launch party', '12:00', '13:00')
+  expect(await screen.findByText(/The server could not save the booking/)).toBeInTheDocument()
+  await user.selectOptions(screen.getByLabelText('Room'), 'board')
+  expect(await screen.findByRole('heading', { name: /^Board Room on/ })).toBeInTheDocument()
+  expect(screen.queryByText(/The server could not save the booking/)).not.toBeInTheDocument()
+  expect(screen.getByLabelText('Title')).toHaveValue('Launch party')
 })

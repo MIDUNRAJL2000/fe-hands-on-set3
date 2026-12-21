@@ -24,7 +24,7 @@ const emailSchema = z.email()
 
 export function BookingForm({ roomId, date }: BookingFormProps) {
   const queryClient = useQueryClient()
-  const { data: bookings = [] } = useQuery(bookingsQuery(roomId, date))
+  const { data: bookings = [], isSuccess: bookingsLoaded } = useQuery(bookingsQuery(roomId, date))
   const [emailDraft, setEmailDraft] = useState('')
   const [emailError, setEmailError] = useState('')
   const {
@@ -74,6 +74,8 @@ export function BookingForm({ roomId, date }: BookingFormProps) {
       attendees: values.attendees.map((attendee) => attendee.email),
     })
   }
+
+  const resultIsForThisView = create.variables?.roomId === roomId && create.variables.date === date
 
   const attendeesError = errors.attendees?.find?.((attendee) => attendee?.email)?.email?.message
   const attendeeMessage = emailError || attendeesError
@@ -195,18 +197,18 @@ export function BookingForm({ roomId, date }: BookingFormProps) {
       </div>
       <button
         type="submit"
-        disabled={create.isPending}
+        disabled={create.isPending || !bookingsLoaded}
         className="min-h-11 w-full rounded-lg bg-brand-700 px-4 font-medium text-white hover:bg-brand-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 focus-visible:ring-offset-2 disabled:opacity-60 sm:w-auto"
       >
         {create.isPending ? 'Booking…' : 'Book room'}
       </button>
-      {create.isError && (
+      {create.isError && resultIsForThisView && (
         <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-800">
           Could not book the room: {create.error.message}
         </p>
       )}
       <p role="status" className="text-sm text-green-800">
-        {create.isSuccess ? 'Booking saved.' : ''}
+        {create.isSuccess && resultIsForThisView ? 'Booking saved.' : ''}
       </p>
     </form>
   )
