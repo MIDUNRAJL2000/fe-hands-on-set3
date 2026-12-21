@@ -94,6 +94,37 @@ describe('FindATimePage', () => {
     expect(await screen.findByText(/Booked .* from 11:00 to 11:30/)).toBeInTheDocument()
   })
 
+  it('books the next bigger room when the smallest room that fits is busy at that time', async () => {
+    vi.spyOn(client, 'getBookingsForPeople').mockResolvedValue([])
+    vi.spyOn(client, 'getRooms').mockResolvedValue([
+      { id: 'big', name: 'Big Room', capacity: 10 },
+      { id: 'small', name: 'Small Room', capacity: 2 },
+    ])
+    vi.spyOn(client, 'getBookings').mockImplementation(async (roomId) =>
+      roomId === 'small' ? [{ ...busy(bob, '09:00', '10:00'), roomId: 'small' }] : [],
+    )
+    const create = vi.spyOn(client, 'createBooking')
+    renderPage()
+    await userEvent.click(screen.getByLabelText(alice))
+    await userEvent.click(await screen.findByRole('button', { name: 'Free 09:00 to 18:00' }))
+
+    expect(await screen.findByText(/Booked Big Room from 09:00 to 09:30/)).toBeInTheDocument()
+    expect(create).toHaveBeenCalledWith(expect.objectContaining({ roomId: 'big' }))
+  })
+
+  it('says no room is free when every room that fits is busy at that time', async () => {
+    vi.spyOn(client, 'getBookingsForPeople').mockResolvedValue([])
+    vi.spyOn(client, 'getRooms').mockResolvedValue([{ id: 'small', name: 'Small Room', capacity: 2 }])
+    vi.spyOn(client, 'getBookings').mockResolvedValue([{ ...busy(bob, '09:00', '10:00'), roomId: 'small' }])
+    const create = vi.spyOn(client, 'createBooking')
+    renderPage()
+    await userEvent.click(screen.getByLabelText(alice))
+    await userEvent.click(await screen.findByRole('button', { name: 'Free 09:00 to 18:00' }))
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('No room that fits this group is free at that time')
+    expect(create).not.toHaveBeenCalled()
+  })
+
   it('shows the conflict and loads availability again when the slot was taken meanwhile', async () => {
     client.apiConfig.conflictRate = 1
     const load = vi.spyOn(client, 'getBookingsForPeople').mockResolvedValue([])

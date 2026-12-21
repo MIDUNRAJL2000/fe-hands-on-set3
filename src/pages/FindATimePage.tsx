@@ -1,10 +1,10 @@
 import { useMemo, useRef, useState, type KeyboardEvent } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { format } from 'date-fns'
-import { ApiError, createBooking, getBookingsForPeople, getRooms } from '../api/client'
+import { ApiError, createBooking, getBookings, getBookingsForPeople, getRooms } from '../api/client'
 import { people } from '../api/seed'
 import { findFreeSlots, type Interval } from '../lib/freeSlots'
-import { DAY_END, DAY_START, toMinutes, toTimeLabel } from '../lib/time'
+import { DAY_END, DAY_START, rangesOverlap, toMinutes, toTimeLabel } from '../lib/time'
 
 const DURATIONS = [15, 30, 45, 60, 90, 120]
 const DAY_LENGTH = DAY_END - DAY_START
@@ -54,32 +54,42 @@ export function FindATimePage() {
     [busyByPerson, duration],
   )
 
-  const room = useMemo(
+  const fittingRooms = useMemo(
     () =>
       [...(rooms.data ?? [])]
         .sort((a, b) => a.capacity - b.capacity)
-        .find((candidate) => candidate.capacity >= attendees.length),
+        .filter((candidate) => candidate.capacity >= attendees.length),
     [rooms.data, attendees.length],
   )
 
   const book = useMutation({
-    mutationFn: (slot: Interval) => {
-      if (!room) throw new Error('No room is big enough for this group')
-      return createBooking({
-        roomId: room.id,
-        title: 'Meeting',
-        date,
-        start: toTimeLabel(slot.start),
-        end: toTimeLabel(slot.start + duration),
-        attendees,
-      })
+    mutationFn: async (slot: Interval) => {
+      const end = slot.start + duration
+      for (const candidate of fittingRooms) {
+        const roomBookings = await getBookings(candidate.id, date)
+        const isFree = !roomBookings.some((booking) =>
+          rangesOverlap(slot.start, end, toMinutes(booking.start), toMinutes(booking.end)),
+        )
+        if (isFree) {
+          const booking = await createBooking({
+            roomId: candidate.id,
+            title: 'Meeting',
+            date,
+            start: toTimeLabel(slot.start),
+            end: toTimeLabel(end),
+            attendees,
+          })
+          return { booking, roomName: candidate.name }
+        }
+      }
+      throw new Error('No room that fits this group is free at that time. Pick another slot.')
     },
     onMutate: () => {
       setStatus('')
       setBookingError('')
     },
-    onSuccess: (booking) => {
-      setStatus(`Booked ${room?.name} from ${booking.start} to ${booking.end}`)
+    onSuccess: ({ booking, roomName }) => {
+      setStatus(`Booked ${roomName} from ${booking.start} to ${booking.end}`)
       void queryClient.invalidateQueries({ queryKey: ['availability'] })
     },
     onError: (error) => {
@@ -122,7 +132,7 @@ export function FindATimePage() {
     }
   }
 
-  const noRoom = attendees.length > 0 && rooms.isSuccess && !room
+  const noRoom = attendees.length > 0 && rooms.isSuccess && fittingRooms.length === 0
 
   return (
     <section className="space-y-6">
