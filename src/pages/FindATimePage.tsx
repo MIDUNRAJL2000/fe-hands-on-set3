@@ -263,7 +263,7 @@ export function FindATimePage() {
                     onClick={() => {
                       if (!book.isPending) book.mutate(slot)
                     }}
-                    className="absolute inset-y-1 rounded bg-emerald-600 text-xs font-medium text-white hover:bg-emerald-700 focus-visible:ring-2 focus-visible:ring-emerald-900 focus-visible:ring-offset-2"
+                    className="absolute inset-y-0 min-h-11 min-w-11 rounded bg-emerald-600 text-xs font-medium text-white hover:bg-emerald-700 focus-visible:ring-2 focus-visible:ring-emerald-900 focus-visible:ring-offset-2"
                     style={position(slot)}
                   >
                     <span aria-hidden="true" className="truncate px-1">
