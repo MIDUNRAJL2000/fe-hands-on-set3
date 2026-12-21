@@ -3,6 +3,7 @@ import { format, isValid, parseISO } from 'date-fns'
 import { useState } from 'react'
 import { useSearchParams } from 'react-router'
 import { getRooms } from '../api/client'
+import { BookingForm } from '../components/BookingForm'
 import { BookingList } from '../components/BookingList'
 
 const fieldClass =
@@ -64,7 +65,10 @@ export function RoomBookingPage() {
           <h2 id="schedule-heading" className="text-lg font-semibold tracking-tight">
             {room.name} on {format(parseISO(date), 'EEE d MMM yyyy')}
           </h2>
-          <BookingList roomId={room.id} date={date} />
+          <div className="grid gap-6 lg:grid-cols-2 lg:items-start">
+            <BookingList roomId={room.id} date={date} />
+            <BookingForm roomId={room.id} date={date} />
+          </div>
         </section>
       )}
     </div>
