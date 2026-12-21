@@ -11,6 +11,7 @@ beforeEach(() => {
   apiConfig.minDelayMs = 0
   apiConfig.maxDelayMs = 0
   apiConfig.createFailureRate = 0
+  apiConfig.conflictRate = 0
 })
 
 test('shows the room and date from the URL with bookings in time order', async () => {

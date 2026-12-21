@@ -19,6 +19,7 @@ type BookingTemplate = Omit<Booking, 'id' | 'date' | 'attendees'> & { dayOffset:
 
 const templates: BookingTemplate[] = [
   { dayOffset: 0, roomId: 'huddle', title: 'Design review', start: '10:00', end: '11:00', attendeeIndexes: [0, 1, 2] },
+  { dayOffset: 0, roomId: 'hall', title: 'Vendor demo', start: '10:30', end: '11:30', attendeeIndexes: [0, 3] },
   { dayOffset: 0, roomId: 'huddle', title: 'Hiring sync', start: '14:00', end: '14:30', attendeeIndexes: [3, 4] },
   { dayOffset: 0, roomId: 'board', title: 'Standup', start: '10:00', end: '10:30', attendeeIndexes: [5, 6, 7, 8] },
   { dayOffset: 0, roomId: 'board', title: 'Quarterly planning', start: '13:00', end: '15:00', attendeeIndexes: [0, 9, 10, 11, 12] },

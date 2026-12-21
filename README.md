@@ -27,4 +27,4 @@ npm run check
 | # | Question | PR link |
 | --- | --- | --- |
 | 1 | Room Booking | [#1](https://github.com/MIDUNRAJL2000/fe-hands-on-set3/pull/1) |
-| 2 | Find a Time | pending |
+| 2 | Find a Time | [#2](https://github.com/MIDUNRAJL2000/fe-hands-on-set3/pull/2) |
