@@ -66,7 +66,7 @@ export function RoomBookingPage() {
             {room.name} on {format(parseISO(date), 'EEE d MMM yyyy')}
           </h2>
           <div className="grid gap-6 lg:grid-cols-2 lg:items-start">
-            <BookingList roomId={room.id} date={date} />
+            <BookingList key={`${room.id}:${date}`} roomId={room.id} date={date} />
             <BookingForm roomId={room.id} date={date} />
           </div>
         </section>

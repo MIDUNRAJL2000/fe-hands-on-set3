@@ -75,6 +75,8 @@ export function BookingForm({ roomId, date }: BookingFormProps) {
     })
   }
 
+  const resultIsForThisView = create.variables?.roomId === roomId && create.variables.date === date
+
   const attendeesError = errors.attendees?.find?.((attendee) => attendee?.email)?.email?.message
   const attendeeMessage = emailError || attendeesError
 
@@ -200,13 +202,13 @@ export function BookingForm({ roomId, date }: BookingFormProps) {
       >
         {create.isPending ? 'Booking…' : 'Book room'}
       </button>
-      {create.isError && (
+      {create.isError && resultIsForThisView && (
         <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-800">
           Could not book the room: {create.error.message}
         </p>
       )}
       <p role="status" className="text-sm text-green-800">
-        {create.isSuccess ? 'Booking saved.' : ''}
+        {create.isSuccess && resultIsForThisView ? 'Booking saved.' : ''}
       </p>
     </form>
   )

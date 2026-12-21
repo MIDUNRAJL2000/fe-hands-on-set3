@@ -85,3 +85,16 @@ test('keeps the typed values when the API rejects the booking', async () => {
   expect(screen.getByLabelText('End')).toHaveValue('13:00')
   expect(screen.getByRole('button', { name: 'Remove asha@example.com' })).toBeInTheDocument()
 })
+
+test('clears the failed booking message when the room changes', async () => {
+  apiConfig.createFailureRate = 1
+  const user = userEvent.setup()
+  renderWithProviders(<RoomBookingPage />, [`/?room=hall&date=${today}`])
+  await screen.findByRole('list', { name: 'Bookings' })
+  await fillTimes(user, 'Launch party', '12:00', '13:00')
+  expect(await screen.findByText(/The server could not save the booking/)).toBeInTheDocument()
+  await user.selectOptions(screen.getByLabelText('Room'), 'board')
+  expect(await screen.findByRole('heading', { name: /^Board Room on/ })).toBeInTheDocument()
+  expect(screen.queryByText(/The server could not save the booking/)).not.toBeInTheDocument()
+  expect(screen.getByLabelText('Title')).toHaveValue('Launch party')
+})
