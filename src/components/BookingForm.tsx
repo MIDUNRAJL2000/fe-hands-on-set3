@@ -200,6 +200,11 @@ export function BookingForm({ roomId, date }: BookingFormProps) {
       >
         {create.isPending ? 'Booking…' : 'Book room'}
       </button>
+      {create.isError && (
+        <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-800">
+          Could not book the room: {create.error.message}
+        </p>
+      )}
       <p role="status" className="text-sm text-green-800">
         {create.isSuccess ? 'Booking saved.' : ''}
       </p>

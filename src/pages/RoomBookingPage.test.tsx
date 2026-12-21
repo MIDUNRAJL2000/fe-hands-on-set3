@@ -55,3 +55,18 @@ test('blocks a booking that fully covers an existing one', async () => {
   await fillTimes(user, 'Offsite prep', '09:00', '12:00')
   expect(await screen.findByText('Overlaps with Standup 10:00–10:30.')).toBeInTheDocument()
 })
+
+test('keeps the typed values when the API rejects the booking', async () => {
+  apiConfig.createFailureRate = 1
+  const user = userEvent.setup()
+  renderWithProviders(<RoomBookingPage />, [`/?room=hall&date=${today}`])
+  await screen.findByRole('list', { name: 'Bookings' })
+  await user.type(screen.getByLabelText('Attendee email'), 'asha@example.com')
+  await user.click(screen.getByRole('button', { name: 'Add attendee' }))
+  await fillTimes(user, 'Launch party', '12:00', '13:00')
+  expect(await screen.findByText(/The server could not save the booking/)).toBeInTheDocument()
+  expect(screen.getByLabelText('Title')).toHaveValue('Launch party')
+  expect(screen.getByLabelText('Start')).toHaveValue('12:00')
+  expect(screen.getByLabelText('End')).toHaveValue('13:00')
+  expect(screen.getByRole('button', { name: 'Remove asha@example.com' })).toBeInTheDocument()
+})
