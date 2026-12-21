@@ -68,7 +68,7 @@ export async function createBooking(input: NewBooking): Promise<Booking> {
       rangesOverlap(toMinutes(input.start), toMinutes(input.end), toMinutes(booking.start), toMinutes(booking.end)),
   )
   if (clash) {
-    throw new ApiError(`The room was just booked from ${clash.start} to ${clash.end} (${clash.title}).`)
+    throw new ApiError(`The room was just booked from ${clash.start} to ${clash.end} (${clash.title}).`, 'conflict')
   }
   const booking: Booking = { ...input, attendees: [...input.attendees], id: `booking-${nextId}` }
   nextId += 1

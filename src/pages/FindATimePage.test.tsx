@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { format } from 'date-fns'
 import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import * as client from '../api/client'
@@ -137,5 +138,27 @@ describe('FindATimePage', () => {
     )
     expect(load).toHaveBeenCalledTimes(2)
   })
-})
 
+  it('shows the conflict and loads availability again when the room is already booked at that time', async () => {
+    await client
+      .createBooking({
+        roomId: 'huddle',
+        title: 'Taken',
+        date: format(new Date(), 'yyyy-MM-dd'),
+        start: '09:00',
+        end: '09:30',
+        attendees: [bob],
+      })
+      .catch(() => undefined)
+    vi.spyOn(client, 'getBookings').mockResolvedValue([])
+    const load = vi.spyOn(client, 'getBookingsForPeople').mockResolvedValue([])
+    renderPage()
+    await userEvent.click(screen.getByLabelText(alice))
+    await userEvent.click(await screen.findByRole('button', { name: 'Free 09:00 to 18:00' }))
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Someone booked that time meanwhile, availability was refreshed',
+    )
+    expect(load).toHaveBeenCalledTimes(2)
+  })
+})
