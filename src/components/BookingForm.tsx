@@ -24,7 +24,7 @@ const emailSchema = z.email()
 
 export function BookingForm({ roomId, date }: BookingFormProps) {
   const queryClient = useQueryClient()
-  const { data: bookings = [] } = useQuery(bookingsQuery(roomId, date))
+  const { data: bookings = [], isSuccess: bookingsLoaded } = useQuery(bookingsQuery(roomId, date))
   const [emailDraft, setEmailDraft] = useState('')
   const [emailError, setEmailError] = useState('')
   const {
@@ -195,7 +195,7 @@ export function BookingForm({ roomId, date }: BookingFormProps) {
       </div>
       <button
         type="submit"
-        disabled={create.isPending}
+        disabled={create.isPending || !bookingsLoaded}
         className="min-h-11 w-full rounded-lg bg-brand-700 px-4 font-medium text-white hover:bg-brand-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 focus-visible:ring-offset-2 disabled:opacity-60 sm:w-auto"
       >
         {create.isPending ? 'Booking…' : 'Book room'}

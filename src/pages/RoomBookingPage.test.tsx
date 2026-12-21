@@ -29,6 +29,15 @@ test('falls back to the first room for an unknown room id', async () => {
   expect(screen.getByLabelText('Room')).toHaveValue('huddle')
 })
 
+test('disables booking until the room schedule has loaded', async () => {
+  apiConfig.minDelayMs = 50
+  apiConfig.maxDelayMs = 50
+  renderWithProviders(<RoomBookingPage />, [`/?room=huddle&date=${today}`])
+  expect(await screen.findByRole('button', { name: 'Book room' })).toBeDisabled()
+  await screen.findByRole('list', { name: 'Bookings' })
+  expect(screen.getByRole('button', { name: 'Book room' })).toBeEnabled()
+})
+
 async function fillTimes(user: ReturnType<typeof userEvent.setup>, title: string, start: string, end: string) {
   await user.type(screen.getByLabelText('Title'), title)
   await user.selectOptions(screen.getByLabelText('Start'), start)
