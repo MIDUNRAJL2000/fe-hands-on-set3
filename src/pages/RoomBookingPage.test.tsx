@@ -23,6 +23,12 @@ test('shows the room and date from the URL with bookings in time order', async (
   expect(screen.getByLabelText('Date')).toHaveValue(today)
 })
 
+test('falls back to the first room for an unknown room id', async () => {
+  renderWithProviders(<RoomBookingPage />, [`/?room=unknown&date=${today}`])
+  expect(await screen.findByRole('heading', { name: /^Huddle Room on/ })).toBeInTheDocument()
+  expect(screen.getByLabelText('Room')).toHaveValue('huddle')
+})
+
 async function fillTimes(user: ReturnType<typeof userEvent.setup>, title: string, start: string, end: string) {
   await user.type(screen.getByLabelText('Title'), title)
   await user.selectOptions(screen.getByLabelText('Start'), start)

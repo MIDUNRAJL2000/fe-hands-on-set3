@@ -13,11 +13,11 @@ export function RoomBookingPage() {
   const [searchParams, setSearchParams] = useSearchParams()
   const roomsQuery = useQuery({ queryKey: ['rooms'], queryFn: getRooms })
   const rooms = roomsQuery.data ?? []
-  const roomId = searchParams.get('room') ?? rooms[0]?.id ?? ''
+  const room = rooms.find((candidate) => candidate.id === searchParams.get('room')) ?? rooms[0]
+  const roomId = room?.id ?? ''
   const [today] = useState(() => format(new Date(), 'yyyy-MM-dd'))
   const requestedDate = searchParams.get('date')
   const date = requestedDate && isValid(parseISO(requestedDate)) ? requestedDate : today
-  const room = rooms.find((candidate) => candidate.id === roomId)
 
   function updateView(next: { room?: string; date?: string }) {
     setSearchParams({ room: next.room ?? roomId, date: next.date ?? date }, { replace: true })
