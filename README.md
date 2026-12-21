@@ -1,32 +1,30 @@
-# React + TypeScript + Vite
+# Meeting Rooms
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+A small meeting room booking app. Room Booking lets you book a room for a time slot, and Find a Time suggests free slots that suit everyone. It is a single page React app with client side routing.
 
-Currently, two official plugins are available:
+## Stack
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+Vite, React, TypeScript (strict), Tailwind CSS v4, React Router, TanStack Query, React Hook Form with Zod, date-fns, Vitest with Testing Library and jsdom, oxlint.
 
-## React Compiler
+## Run
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the Oxlint configuration
-
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `tsrs` and editing `.oxlintrc.json`:
-
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
+```
+npm install
+npm run dev
 ```
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+## Test
+
+```
+npm test
+npm run check
+```
+
+`npm run check` runs the build, the linter and the tests once, the same steps CI runs.
+
+## Pull requests
+
+| # | Question | PR link |
+| --- | --- | --- |
+| 1 | Room Booking | pending |
+| 2 | Find a Time | pending |
